@@ -10,11 +10,12 @@ pub const HEADER_SIZE : Int32 = 512
 
 ///|
 /// File type indicators
+#derive(Eq, Debug)
 pub enum FileType {
   Normal
   Directory
   Symlink
-} derive(Eq, Debug)
+}
 
 ///|
 pub extend FileType with Eq::{equal, not_equal}
@@ -34,30 +35,33 @@ pub fn FileType::to_byte(self : FileType) -> Int32 {
 
 ///|
 /// Simple TAR header (simplified version)
+#derive(Debug)
 pub struct SimpleHeader {
   name : String
   size : Int32
   file_type : FileType
-} derive(Debug)
+}
 
 ///|
 pub extend SimpleHeader with @debug.Debug::{to_repr}
 
 ///|
 /// TAR entry
+#derive(Debug)
 pub struct TarEntry {
   header : SimpleHeader
   data : String
-} derive(Debug)
+}
 
 ///|
 pub extend TarEntry with @debug.Debug::{to_repr}
 
 ///|
 /// Simple TAR archive
+#derive(Debug)
 pub struct TarArchive {
   entries : Array[TarEntry]
-} derive(Debug)
+}
 
 ///|
 pub extend TarArchive with @debug.Debug::{to_repr}
@@ -150,13 +154,14 @@ pub fn TarArchive::list_names(self : TarArchive) -> Array[String] {
 
 ///|
 /// Get archive statistics
+#derive(Debug)
 pub struct ArchiveStats {
   total_entries : Int32
   file_count : Int32
   directory_count : Int32
   symlink_count : Int32
   total_size : Int32
-} derive(Debug)
+}
 
 ///|
 pub extend ArchiveStats with @debug.Debug::{to_repr}

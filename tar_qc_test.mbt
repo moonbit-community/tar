@@ -15,7 +15,7 @@
 ///|
 fn text_char_gen() -> @qc.Generator[Char] {
   @qc.frequency([
-    (10, @qc.char_range('a', 'z')),
+    (10, @qc.char_range('a', 'z', inclusive=true)),
     (3, @qc.elements(['/', '.', '-', '_', ' ', '0', '9'])),
     (1, @qc.elements(['\u{0}', '\n', '\t', '\u{7F}'])),
     (2, @qc.elements(['é', 'ß', '中', '文', '\u{FFFD}', '\u{FFFF}'])),
@@ -35,8 +35,13 @@ fn text_of_length(n : Int32) -> @qc.Generator[String] {
 /// empty names, and names from a small pool (so duplicates occur).
 fn name_gen() -> @qc.Generator[String] {
   @qc.frequency([
-    (6, @qc.sized(size => @qc.int_range(1, size + 2).flat_map(text_of_length))),
-    (2, @qc.int_range(90, 300).flat_map(text_of_length)),
+    (
+      6,
+      @qc.sized(size => {
+        @qc.int_range(1, size + 2, inclusive=false).flat_map(text_of_length)
+      }),
+    ),
+    (2, @qc.int_range(90, 300, inclusive=false).flat_map(text_of_length)),
     (
       2,
       @qc.elements([
@@ -62,19 +67,22 @@ fn content_gen() -> @qc.Generator[String] {
     (2, @qc.pure("")),
     (
       6,
-      @qc.sized(size => @qc.int_range(0, size * 4 + 1).flat_map(text_of_length)),
+      @qc.sized(size => {
+        @qc.int_range(0, size * 4 + 1, inclusive=false).flat_map(text_of_length)
+      }),
     ),
-    (1, @qc.int_range(1000, 5000).flat_map(text_of_length)),
-    (1, @qc.int_range(512, 513).map(n => "b".repeat(n))),
+    (1, @qc.int_range(1000, 5000, inclusive=false).flat_map(text_of_length)),
+    (1, @qc.int_range(512, 513, inclusive=false).map(n => "b".repeat(n))),
   ])
 }
 
 ///|
+#derive(Debug)
 priv enum Op {
   File(String, String)
   Dir(String)
   Link(String, String)
-} derive(Debug)
+}
 
 ///|
 fn op_gen() -> @qc.Generator[Op] {
@@ -96,14 +104,17 @@ impl @qc.Shrink for Op with fn shrink(self) {
 
 ///|
 /// A sequence of archive-building calls.
+#derive(Debug)
 priv struct Ops {
   ops : Array[Op]
-} derive(Debug)
+}
 
 ///|
 impl @qc.Arbitrary for Ops with fn arbitrary(size, rs) {
   let gen = @qc.sized(size => {
-    @qc.int_range(0, size + 1).flat_map(n => op_gen().array_with_size(n))
+    @qc.int_range(0, size + 1, inclusive=false).flat_map(n => {
+      op_gen().array_with_size(n)
+    })
   })
   { ops: gen.run(size, rs), }
 }
@@ -115,14 +126,15 @@ impl @qc.Shrink for Ops with fn shrink(self) {
 
 ///|
 /// A list of `(name, content)` pairs for `create_simple_archive`.
+#derive(Debug)
 priv struct Files {
   files : Array[(String, String)]
-} derive(Debug)
+}
 
 ///|
 impl @qc.Arbitrary for Files with fn arbitrary(size, rs) {
   let gen = @qc.sized(size => {
-    @qc.int_range(0, size + 1).flat_map(n => {
+    @qc.int_range(0, size + 1, inclusive=false).flat_map(n => {
       name_gen().zip(content_gen()).array_with_size(n)
     })
   })
@@ -140,11 +152,12 @@ impl @qc.Shrink for Files with fn shrink(self) {
 
 ///|
 /// What an entry should look like: kind as a ustar typeflag, name, data.
+#derive(Eq)
 priv struct Expected {
   kind : Char
   name : String
   data : String
-} derive(Eq)
+}
 
 ///|
 fn expected_entries(ops : Array[Op]) -> Array[Expected] {

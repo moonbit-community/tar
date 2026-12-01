@@ -6,9 +6,9 @@ import {
 }
 
 // Values
-pub const BLOCK_SIZE : Int = 512
+pub const BLOCK_SIZE : Int32 = 512
 
-pub const HEADER_SIZE : Int = 512
+pub const HEADER_SIZE : Int32 = 512
 
 pub fn create_simple_archive(Array[(String, String)]) -> TarArchive
 
@@ -19,48 +19,52 @@ pub fn extract_simple_archive(TarArchive) -> Array[(String, String)]
 // Errors
 
 // Types and methods
+#derive(@debug.Debug)
 pub struct ArchiveStats {
-  total_entries : Int
-  file_count : Int
-  directory_count : Int
-  symlink_count : Int
-  total_size : Int
-} derive(@debug.Debug)
+  total_entries : Int32
+  file_count : Int32
+  directory_count : Int32
+  symlink_count : Int32
+  total_size : Int32
+}
 pub fn ArchiveStats::output(Self, &Logger) -> Unit
 pub fn ArchiveStats::to_repr(Self) -> @debug.Repr
 pub fn ArchiveStats::to_string(Self) -> String
 pub impl Show for ArchiveStats
 
+#derive(Eq, @debug.Debug)
 pub enum FileType {
   Normal
   Directory
   Symlink
-} derive(Eq, @debug.Debug)
+}
 pub fn FileType::equal(Self, Self) -> Bool
 pub fn FileType::not_equal(Self, Self) -> Bool
 pub fn FileType::output(Self, &Logger) -> Unit
-pub fn FileType::to_byte(Self) -> Int
+pub fn FileType::to_byte(Self) -> Int32
 pub fn FileType::to_repr(Self) -> @debug.Repr
 pub fn FileType::to_string(Self) -> String
 pub impl Show for FileType
 
+#derive(@debug.Debug)
 pub struct SimpleHeader {
   name : String
-  size : Int
+  size : Int32
   file_type : FileType
-} derive(@debug.Debug)
+}
 pub fn SimpleHeader::output(Self, &Logger) -> Unit
 pub fn SimpleHeader::to_repr(Self) -> @debug.Repr
 pub fn SimpleHeader::to_string(Self) -> String
 pub impl Show for SimpleHeader
 
+#derive(@debug.Debug)
 pub struct TarArchive {
   entries : Array[TarEntry]
-} derive(@debug.Debug)
+}
 pub fn TarArchive::add_directory(Self, String) -> Unit
 pub fn TarArchive::add_file(Self, String, String) -> Unit
 pub fn TarArchive::add_symlink(Self, String, String) -> Unit
-pub fn TarArchive::count(Self) -> Int
+pub fn TarArchive::count(Self) -> Int32
 pub fn TarArchive::find_entry(Self, String) -> TarEntry?
 pub fn TarArchive::get_entries(Self) -> Array[TarEntry]
 pub fn TarArchive::get_stats(Self) -> ArchiveStats
@@ -72,10 +76,11 @@ pub fn TarArchive::to_repr(Self) -> @debug.Repr
 pub fn TarArchive::to_string(Self) -> String
 pub impl Show for TarArchive
 
+#derive(@debug.Debug)
 pub struct TarEntry {
   header : SimpleHeader
   data : String
-} derive(@debug.Debug)
+}
 pub fn TarEntry::output(Self, &Logger) -> Unit
 pub fn TarEntry::to_repr(Self) -> @debug.Repr
 pub fn TarEntry::to_string(Self) -> String

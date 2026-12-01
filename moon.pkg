@@ -5,7 +5,3 @@ import {
 import {
   "moonbitlang/core/quickcheck" @qc,
 } for "test"
-
-options(
-  "is-main": false,
-)
